@@ -1,5 +1,5 @@
 // Conto di Casa — service worker: funziona offline, tiene freschi i prezzi e ricorda le scadenze.
-const CACHE = "contodicasa-v10";
+const CACHE = "contodicasa-v11";
 const CORE = [
   "./",
   "./index.html",
@@ -8,7 +8,9 @@ const CORE = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./temi/labas-temi.css",
+  "./temi/labas-temi.js"
 ];
 
 self.addEventListener("install", (e) => {
