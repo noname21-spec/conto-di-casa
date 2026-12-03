@@ -1,5 +1,5 @@
 // Conto di Casa — service worker: funziona offline, tiene freschi i prezzi e ricorda le scadenze.
-const CACHE = "contodicasa-v11";
+const CACHE = "contodicasa-v12";
 const CORE = [
   "./",
   "./index.html",
@@ -10,7 +10,8 @@ const CORE = [
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
   "./temi/labas-temi.css",
-  "./temi/labas-temi.js"
+  "./temi/labas-temi.js",
+  "./temi/labas-icone.js"
 ];
 
 self.addEventListener("install", (e) => {
@@ -20,7 +21,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== "contodicasa-state").map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^contodicasa/.test(k) && k !== CACHE && k !== "contodicasa-state").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -31,6 +32,7 @@ const networkFirst = (req, key) =>
     .catch(() => caches.match(key || req));
 
 self.addEventListener("fetch", (e) => {
+  if (labIconaManifest(e, "cdc", "temi/icone/")) return;
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
@@ -81,3 +83,8 @@ self.addEventListener("notificationclick", (e) => {
     return w ? w.focus() : self.clients.openWindow("./index.html#panoramica");
   }));
 });
+/* icona scelta nell'app: il manifest usa l'icona del tema (vedi temi/labas-icone.js) */
+function labIconaManifest(e,app,base){var u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin||!/manifest\.webmanifest$/.test(u.pathname))return false;
+e.respondWith(caches.open("icona-scelta").then(function(c){return c.match("./__icona-"+app)}).then(function(r){return r?r.text():""}).catch(function(){return ""}).then(function(id){
+return fetch(e.request).catch(function(){return caches.match(e.request,{ignoreSearch:true})}).then(function(res){if(!id||id==="orig"||!res||!res.ok)return res;
+return res.clone().json().then(function(m){(m.icons||[]).forEach(function(i){var s=parseInt(i.sizes,10)||512;i.src=base+id+"-"+(s<=192?192:512)+".png";i.type="image/png"});return new Response(JSON.stringify(m),{headers:{"content-type":"application/manifest+json"}})}).catch(function(){return res})})}));return true}
