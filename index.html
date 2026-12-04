@@ -3070,7 +3070,9 @@ function renderMonthDots(){
   $("monthDots").hidden = sl.length < 2;
   const upd = () => { const w = $("monthSlides").clientWidth || 1; const i = Math.round($("monthSlides").scrollLeft / (w + 16)); $("monthDots").innerHTML = sl.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join(""); const cur = sl[Math.min(i, sl.length - 1)]; if (cur && cur.offsetHeight) $("monthSlides").style.height = cur.offsetHeight + "px"; };
   upd();
-  if (!$("monthSlides").dataset.bound){ $("monthSlides").dataset.bound = "1"; $("monthSlides").addEventListener("scroll", () => requestAnimationFrame(renderMonthDots), {passive:true}); }
+  if (!$("monthSlides").dataset.bound){ $("monthSlides").dataset.bound = "1"; $("monthSlides").addEventListener("scroll", () => requestAnimationFrame(renderMonthDots), {passive:true});
+    /* l'altezza segue la scheda anche quando cambia il contenuto, il carattere o il tema (prima restava quella vecchia e tagliava i bottoni) */
+    if (window.ResizeObserver){ const ro = new ResizeObserver(() => requestAnimationFrame(renderMonthDots)); [...$("monthSlides").children].forEach(c => ro.observe(c)); } }
 }
 
 /* ---------- Spesa a voce ---------- */
